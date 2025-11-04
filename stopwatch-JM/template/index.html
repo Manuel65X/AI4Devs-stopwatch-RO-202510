@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cronómetro & Cuenta Atrás</title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      crossorigin="anonymous"
+    />
+
+    <style>
+      :root {
+        --bg: #f5f7fb;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #6b7280;
+        --accent: #2563eb;
+        --accent-2: #10b981;
+        --danger: #ef4444;
+        --shadow: 0 10px 30px rgba(2, 6, 23, 0.08);
+        --radius: 18px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        background: var(--bg);
+        font-family: system-ui, Segoe UI, Roboto, Helvetica, Arial;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .wrap {
+        width: 90%;
+        max-width: 700px;
+        background: var(--card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.4s ease;
+      }
+
+      h1 {
+        font-size: clamp(1.5rem, 4vw, 2.5rem);
+      }
+
+      p {
+        color: var(--muted);
+        margin: 0.5rem 0 1.5rem;
+      }
+
+      .actions,
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+
+      .btn {
+        border: none;
+        border-radius: 10px;
+        padding: 0.8rem 1.4rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .btn.primary {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .btn.success {
+        background: var(--accent-2);
+        color: #fff;
+      }
+
+      .btn.danger {
+        background: var(--danger);
+        color: #fff;
+      }
+
+      .btn.ghost {
+        background: #e5e7eb;
+        color: var(--text);
+      }
+
+      .btn:hover {
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+        opacity: 0.95;
+      }
+
+      .section {
+        display: none;
+      }
+
+      .section.active {
+        display: block;
+      }
+
+      .display {
+        font-family: monospace;
+        font-size: clamp(1.8rem, 5vw, 3.5rem);
+        background: #f1f5f9;
+        border-radius: 14px;
+        padding: 1rem;
+        margin: 1rem auto;
+        display: inline-block;
+        min-width: 80%;
+        transition: background-color 0.3s ease;
+      }
+
+      .ms {
+        font-size: 0.8em;
+        color: var(--muted);
+      }
+
+      .keypad {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.6rem;
+        margin: 1rem auto;
+        max-width: 250px;
+      }
+
+      .key {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 1rem;
+        font-size: 1.4rem;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .key:hover {
+        background: #f3f4f6;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Titileo del reloj solo para cuenta atrás */
+      @keyframes flashCountdown {
+        0%,
+        100% {
+          background-color: #f1f5f9;
+        }
+        50% {
+          background-color: #fca5a5;
+        }
+      }
+
+      #countdown .display.flashing {
+        animation: flashCountdown 1s infinite ease-in-out;
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="wrap">
+      <!-- Menú principal -->
+      <section id="home" class="section active">
+        <h1>Cronómetro & Cuenta Atrás</h1>
+        <div class="actions">
+          <button class="btn primary" data-nav="stopwatch">
+            <i class="fa-solid fa-stopwatch"></i> Cronómetro
+          </button>
+          <button class="btn success" data-nav="countdown">
+            <i class="fa-solid fa-hourglass-half"></i> Cuenta atrás
+          </button>
+        </div>
+      </section>
+
+      <!-- Cronómetro -->
+      <section id="stopwatch" class="section">
+        <button class="btn ghost" data-nav="home">
+          <i class="fa-solid fa-arrow-left"></i> Inicio
+        </button>
+        <h1>Cronómetro</h1>
+        <div class="display">
+          <span id="sw-time">00:00:00</span
+          ><span class="ms" id="sw-ms">000</span>
+        </div>
+        <div class="controls">
+          <button class="btn primary" id="sw-start">Start</button>
+          <button class="btn danger" id="sw-clear">Clear</button>
+        </div>
+      </section>
+
+      <!-- Cuenta atrás -->
+      <section id="countdown" class="section">
+        <button class="btn ghost" data-nav="home">
+          <i class="fa-solid fa-arrow-left"></i> Inicio
+        </button>
+        <h1>Cuenta atrás</h1>
+        <div class="display" id="countdown-display">
+          <span id="cd-time">00:00:00</span
+          ><span class="ms" id="cd-ms">000</span>
+        </div>
+
+        <div id="cd-setup">
+          <p>Ingresa tiempo con el teclado o los botones (HHMMSS).</p>
+          <div class="keypad">
+            <button class="key" data-key="7">7</button>
+            <button class="key" data-key="8">8</button>
+            <button class="key" data-key="9">9</button>
+            <button class="key" data-key="4">4</button>
+            <button class="key" data-key="5">5</button>
+            <button class="key" data-key="6">6</button>
+            <button class="key" data-key="1">1</button>
+            <button class="key" data-key="2">2</button>
+            <button class="key" data-key="3">3</button>
+            <button class="key" data-key="0" style="grid-column: 1/4">0</button>
+          </div>
+          <div class="controls">
+            <button class="btn success" id="cd-set">Setear</button>
+            <button class="btn danger" id="cd-input-clear">Clear</button>
+          </div>
+        </div>
+
+        <div id="cd-run" style="display: none">
+          <div class="controls">
+            <button class="btn primary" id="cd-start">
+              <i class="fa-solid fa-play"></i> Iniciar
+            </button>
+            <button class="btn" id="cd-pause" style="display: none">
+              <i class="fa-solid fa-pause"></i> Pausar
+            </button>
+            <button class="btn primary" id="cd-continue" style="display: none">
+              <i class="fa-solid fa-play"></i> Continuar
+            </button>
+            <button class="btn danger" id="cd-clear">
+              <i class="fa-solid fa-rotate-left"></i> Reset
+            </button>
+            <button class="btn ghost" id="cd-edit">
+              <i class="fa-solid fa-pen"></i> Editar cuenta
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
